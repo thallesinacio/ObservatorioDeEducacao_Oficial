@@ -12,6 +12,7 @@ Uso (Windows, macOS ou Linux, com o ambiente virtual ativo):
     python -m observatorio pipeline --de 2015
     python -m observatorio relatorio cobertura
     python -m observatorio docs dicionario
+    python -m observatorio exportar site
     python -m observatorio importar --fonte sinopse_estatistica --arquivo C:/Downloads/x.zip --ano 2024 --url <url>
 """
 
@@ -37,6 +38,8 @@ app.add_typer(ind_app, name="indicadores")
 app.add_typer(rel_app, name="relatorio")
 app.add_typer(qual_app, name="qualidade")
 app.add_typer(docs_app, name="docs")
+exp_app = typer.Typer(no_args_is_help=True, help="Exportação de dados")
+app.add_typer(exp_app, name="exportar")
 
 
 def _utf8() -> None:
@@ -189,6 +192,17 @@ def relatorio_cobertura(
     if saida:
         saida.write_text(texto, encoding="utf-8")
         typer.echo(f"Gravado em {saida}")
+
+
+@exp_app.command("site")
+def exportar_site(
+    saida: Path | None = typer.Option(None, help="Pasta de saída (padrão: site/public/data)."),
+):
+    """Gera os JSON do site (site/public/data) a partir das views bi, com o usuário powerbi_leitor."""
+    from observatorio.exportar_site import exportar
+
+    r = exportar(saida)
+    typer.echo(f"{r['pontos']} ponto(s) de {r['graficos']} gráfico(s) em {r['arquivos']} arquivo(s): {r['pasta']}")
 
 
 @docs_app.command("dicionario")

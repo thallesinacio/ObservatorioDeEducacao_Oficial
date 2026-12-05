@@ -142,7 +142,63 @@ python -m observatorio transformar --fonte sinopse_estatistica
      e mostre `dim_indicador[formula]` e `[nota_metodologica]` na dica de ferramenta.
 7. Para atualizar o painel depois de rodar o pipeline: **Página Inicial → Atualizar**.
 
-## 6. Testes
+## 6. Site do Observatório (camada de exibição)
+
+A pasta `site/` tem o site público do Observatório (Astro + Preact + Tailwind, gráficos em SVG próprio).
+Ele mostra os mesmos gráficos do Power BI, com um seletor de rede no topo (**Toda a rede**, **Rede pública
+municipal**, **Rede particular**). O Power BI continua funcionando como antes: o site usa uma view nova,
+`bi.painel_serie_rede`, e não altera `bi.painel_serie`.
+
+**O navegador nunca acessa o banco.** O fluxo de atualização é:
+
+```powershell
+python -m observatorio pipeline                # 1. coleta e calcula (como sempre)
+python -m observatorio db migrar               #    (só na 1ª vez, para criar as views do site)
+python -m observatorio exportar site           # 2. gera site/public/data/*.json lendo o bi com o usuário powerbi_leitor
+git add site/public/data; git commit -m "Dados do site"; git push   # 3. publica (GitHub Actions)
+```
+
+O export grava um arquivo por rede (`rede-todas.json`, `rede-municipal.json`, `rede-privada.json`) e um
+`manifesto.json` com a versão do esquema, a versão do cálculo (`versao_calculo_indicadores`) e a data da
+última coleta. Valor vazio continua vazio (lacuna, nunca zero) e nenhum número é arredondado no export.
+
+**Ver o site no computador** (precisa do Node.js 24 LTS, ou 22.23 ou mais novo: https://nodejs.org):
+
+```powershell
+cd site
+npm install            # uma vez
+npm run dev            # abre em http://localhost:4321/ObservatorioDeEducacao_Oficial/
+npm run build          # gera site/dist (o que é publicado)
+```
+
+**Publicar no GitHub Pages (grátis):**
+
+1. No GitHub, abra o repositório → **Settings → Pages** → em *Build and deployment* escolha **GitHub Actions**.
+2. Faça push na `main`. O workflow `.github/workflows/site.yml` compila o site e publica em
+   `https://<usuário>.github.io/<repositório>/`. Ele roda sozinho sempre que `site/` muda (inclusive os dados).
+3. Domínio próprio: em **Settings → Pages → Custom domain**, e compile com `SITE_BASE=/` e
+   `SITE_URL=https://seu-dominio` (variáveis no passo `npm run build` do workflow).
+
+Vercel ou Netlify também servem: diretório raiz `site`, comando `npm run build`, pasta de saída `dist`,
+variável de ambiente `SITE_BASE=/`.
+
+**Como o filtro de rede funciona.** Cada gráfico do site tem, para cada opção do seletor, o recorte usado
+(coluna `cod_recorte` de `bi.painel_serie_rede`, mostrado no título do gráfico):
+
+| Gráficos | Toda a rede | Rede municipal | Rede particular |
+|---|---|---|---|
+| Matrículas, escolas, rendimento, distorção, docentes, turmas, educação especial | `total` | `rede:municipal` | `rede:privada` |
+| Ideb (anos iniciais, finais, médio) | `rede:publica` (o INEP não publica Ideb do total) | `rede:municipal` | `rede:privada` (Juazeiro sem dado; Bahia e Brasil como referência) |
+| Ideb x meta, Saeb | `rede:municipal` | `rede:municipal` | não se aplica |
+| Tempo integral | `rede:publica` e `rede:municipal` | `rede:municipal` | não se aplica (só escolas públicas) |
+| Taxas de atendimento (A1–A4), docentes com pós (E3) | `total` | não se aplica (populacional / só total na Sinopse) | não se aplica |
+| Financiamento (MDE, Fundeb, despesa, investimento por aluno) | recursos da Prefeitura | recursos da Prefeitura | não se aplica |
+| Matrículas, escolas e infraestrutura por rede | todas as redes lado a lado (a rede escolhida fica em destaque) | idem | idem |
+
+Quando a combinação não existe na fonte, o site mostra um aviso ("não disponível para esta rede"), nunca zero.
+"Toda a rede" inclui as redes estadual e federal: municipal + particular não soma o total.
+
+## 7. Testes
 
 ```powershell
 pytest              # sem internet: parsers com recortes reais das fontes + pipeline completo num banco de teste
@@ -153,20 +209,21 @@ ruff check src tests
 Os testes de banco criam e apagam o banco `observatorio_teste` (mesmo host/usuário do `.env`; o usuário
 precisa poder criar banco). Sem PostgreSQL, eles são pulados.
 
-## 7. Onde está cada coisa
+## 8. Onde está cada coisa
 
 ```
 config/        fontes.yaml, indicadores.yaml, projeto.yaml (territórios, período, limiares), etapas,
                recortes, regras de ausência, layouts do Censo, sinopse.yaml, sidra.yaml, siope.yaml
 sql/migracoes/ esquemas e tabelas (numeradas, aplicadas uma vez; conferidas por sha256)
 sql/indicadores/ cálculo dos indicadores (SQL legível)
-sql/bi/        views do Power BI (recriadas a cada "db migrar")
+sql/bi/        views do Power BI e do site (recriadas a cada "db migrar"; 05_painel_rede.sql = filtro de rede)
 src/observatorio/
   coleta/      um módulo por fonte        transformacao/  leitores e cabeçalhos das planilhas
   carga/       dimensões                  indicadores/    orquestra o cálculo versionado
   qualidade/   testes de qualidade        pipeline.py, cli.py, relatorios.py
 tests/         testes + fixtures (recortes reais dos arquivos oficiais)
 docs/          fontes.md, decisoes.md, pendencias.md, dicionario_dados.md
+site/          site público (Astro); dados em site/public/data, gerados por "exportar site"
 data/          raw/ (arquivos baixados), interim/, processed/, logs/ — fora do Git
 ```
 

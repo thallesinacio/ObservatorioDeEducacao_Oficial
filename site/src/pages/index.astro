@@ -1,0 +1,176 @@
+---
+import '../styles/fontes.css';
+import '../styles/global.css';
+import fonteMontserrat from '../../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import Cabecalho from '../components/Cabecalho.astro';
+import Hero from '../components/Hero.astro';
+import SobreDados from '../components/SobreDados.astro';
+import Rodape from '../components/Rodape.astro';
+import Kpis from '../components/Kpis.tsx';
+import CartaoGrafico from '../components/CartaoGrafico.tsx';
+import Aviso from '../components/Aviso.tsx';
+import { CATALOGO, EIXOS } from '../lib/catalogo';
+import { definirDadosServidor } from '../lib/estado';
+import type { ArquivoRede, Manifesto } from '../lib/tipos';
+import todasJson from '../../public/data/rede-todas.json';
+import manifestoJson from '../../public/data/manifesto.json';
+
+const todas = todasJson as unknown as ArquivoRede;
+const manifesto = manifestoJson as unknown as Manifesto;
+definirDadosServidor(todas);
+
+// Dados de "Toda a rede" embutidos uma vez na página: a primeira pintura e a hidratação não esperam rede.
+const dadosEmbutidos = JSON.stringify(todas).replace(/</g, '\\u003c');
+
+const nucleo: Record<string, string[]> = {
+  acesso: ['matriculas_total', 'matriculas_etapa'],
+  fluxo: ['distorcao_comparacao', 'abandono_etapa'],
+  aprendizagem: ['ideb_ai'],
+  financiamento: ['mde'],
+};
+const explorar = EIXOS.map((e) => ({ ...e, graficos: CATALOGO.filter((c) => c.eixo === e.id && !c.nucleo).map((c) => c.id) }));
+const textoEixo: Record<string, string> = {
+  acesso: 'Quantos estudantes Juazeiro atende e como eles se distribuem entre as etapas da educação básica.',
+  fluxo: 'O atraso escolar (distorção idade-série) de Juazeiro comparado com a Bahia e o Brasil, e o abandono em cada etapa.',
+  aprendizagem: 'O Ideb dos anos iniciais de Juazeiro comparado com a Bahia e o Brasil, de 2005 a 2025.',
+  financiamento: 'Quanto da receita de impostos o município aplica em educação, frente ao mínimo constitucional de 25%.',
+};
+const titulo = 'Observatório da Educação de Juazeiro-BA · Painel de indicadores';
+const descricao = 'Indicadores públicos da educação de Juazeiro-BA (acesso, fluxo, aprendizagem e financiamento), 2015–2025, com comparação com a Bahia e o Brasil e filtro por rede de ensino. Fontes: INEP, IBGE, FNDE/SIOPE, Tesouro Nacional e DATASUS.';
+const canonico = new URL(import.meta.env.BASE_URL, Astro.site).toString();
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const visivel = { rootMargin: '480px' };
+---
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonico} />
+    <meta name="theme-color" content="#0b2440" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonico} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={fonteMontserrat} as="font" type="font/woff2" crossorigin />
+    <link rel="prefetch" href={`${base}data/rede-municipal.json`} as="fetch" crossorigin="anonymous" />
+    <script is:inline>
+      // Antes da primeira pintura: tema, rede da URL e modo econômico (celular fraco ou economia de dados).
+      (function () {
+        var r = document.documentElement;
+        r.classList.add('js');
+        var t = null;
+        try { t = localStorage.getItem('tema'); } catch (e) {}
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        r.dataset.theme = t;
+        var rede = new URLSearchParams(location.search).get('rede');
+        if (rede) r.dataset.rede = rede;
+        var c = navigator.connection;
+        if ((c && c.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) r.classList.add('economia');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <Cabecalho />
+    <main id="conteudo" tabindex="-1">
+      <Hero dados={todas} exemplo={manifesto.dados_de_exemplo} />
+
+      <section id="numeros" class="secao" aria-labelledby="titulo-numeros">
+        <div class="container-obs">
+          <p class="eyebrow revelar">Visão geral</p>
+          <h2 id="titulo-numeros" class="titulo-secao mt-3 revelar">Juazeiro em números</h2>
+          <p class="lead mt-4 revelar">O valor mais recente de cada indicador, com o ano a que se refere e a variação desde o ano anterior com dado. Troque a rede no topo da página para ver a rede municipal ou a particular.</p>
+          <div class="mt-10">
+            <Kpis client:visible={visivel} />
+          </div>
+        </div>
+      </section>
+
+      {EIXOS.map((e, k) => (
+        <section id={e.id} class={`secao ${k % 2 === 0 ? 'secao-alt' : ''}`} aria-labelledby={`titulo-${e.id}`}>
+          <div class="container-obs">
+            <p class="eyebrow revelar">Eixo {k + 1} · {e.nome}</p>
+            <h2 id={`titulo-${e.id}`} class="titulo-secao mt-3 revelar">{e.descricao}</h2>
+            <p class="lead mt-4 revelar">{textoEixo[e.id]}</p>
+            <div class="mt-10 grid gap-6">
+              {nucleo[e.id].map((id) => <CartaoGrafico id={id} nucleo client:visible={visivel} />)}
+            </div>
+            <p class="mt-6 text-sm revelar"><a class="link" href={`#explorar`} data-ir-aba={e.id}>Mais indicadores de {e.nome.toLowerCase()} ({e.inclui.toLowerCase()})</a></p>
+          </div>
+        </section>
+      ))}
+
+      <section id="explorar" class="secao" aria-labelledby="titulo-explorar">
+        <div class="container-obs">
+          <p class="eyebrow revelar">Todos os indicadores</p>
+          <h2 id="titulo-explorar" class="titulo-secao mt-3 revelar">Explorar todos os indicadores</h2>
+          <p class="lead mt-4 revelar">Os demais gráficos do Observatório, pelos quatro eixos. Docentes entram em Aprendizagem; inclusão, jornada e infraestrutura entram em Acesso.</p>
+          <div class="abas mt-8" role="tablist" aria-label="Eixos">
+            {explorar.map((e, i) => (
+              <button type="button" role="tab" id={`aba-${e.id}`} aria-controls={`painel-${e.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-aba={e.id}>
+                {e.nome} <span class="num opacity-70">{e.graficos.length}</span>
+              </button>
+            ))}
+          </div>
+          {explorar.map((e, i) => (
+            <div role="tabpanel" id={`painel-${e.id}`} aria-labelledby={`aba-${e.id}`} hidden={i !== 0} class="mt-8">
+              <p class="mb-6 text-sm" style="color: var(--fg-muted)">{e.inclui}.</p>
+              <div class="grid gap-6 lg:grid-cols-2">
+                {e.graficos.map((id) => <CartaoGrafico id={id} client:visible={visivel} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <SobreDados manifesto={manifesto} />
+    </main>
+    <Rodape />
+    <Aviso client:idle />
+    <script type="application/json" id="dados-todas" set:html={dadosEmbutidos} />
+
+    <script>
+      // Revela títulos ao entrar na tela (transform/opacity).
+      const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
+
+      // Abas de "Explorar" (com ?eixo= e #g-<grafico> na URL).
+      const abas = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-aba]')];
+      function ativar(id: string, foco = false) {
+        abas.forEach((a) => {
+          const sel = a.dataset.aba === id;
+          a.setAttribute('aria-selected', String(sel));
+          a.tabIndex = sel ? 0 : -1;
+          document.getElementById(a.getAttribute('aria-controls')!)!.hidden = !sel;
+          if (sel && foco) a.focus();
+        });
+      }
+      abas.forEach((a, i) => {
+        a.addEventListener('click', () => {
+          ativar(a.dataset.aba!);
+          const url = new URL(location.href); url.searchParams.set('eixo', a.dataset.aba!); history.replaceState(history.state, '', url);
+        });
+        a.addEventListener('keydown', (e) => {
+          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          const prox = abas[(i + d + abas.length) % abas.length];
+          prox.click(); prox.focus();
+        });
+      });
+      document.querySelectorAll<HTMLAnchorElement>('[data-ir-aba]').forEach((l) => l.addEventListener('click', () => ativar(l.dataset.irAba!)));
+      const eixo = new URLSearchParams(location.search).get('eixo');
+      if (eixo && abas.some((a) => a.dataset.aba === eixo)) ativar(eixo);
+      // Link direto para um gráfico dentro de uma aba: abre a aba certa.
+      const alvo = location.hash.startsWith('#g-') ? document.querySelector(location.hash) : null;
+      const painel = alvo?.closest<HTMLElement>('[role="tabpanel"]');
+      if (painel) { ativar(painel.id.replace('painel-', '')); requestAnimationFrame(() => alvo!.scrollIntoView()); }
+    </script>
+  </body>
+</html>

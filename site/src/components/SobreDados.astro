@@ -1,0 +1,77 @@
+---
+import type { Manifesto } from '../lib/tipos';
+import { data } from '../lib/formato';
+
+interface Props { manifesto: Manifesto }
+const { manifesto } = Astro.props;
+const fontes = [...manifesto.fontes].sort((a, b) => a.orgao.localeCompare(b.orgao) || a.fonte.localeCompare(b.fonte));
+---
+<section id="sobre" class="secao" aria-labelledby="titulo-sobre">
+  <div class="container-obs">
+    <p class="eyebrow revelar">Transparência</p>
+    <h2 id="titulo-sobre" class="titulo-secao mt-3 revelar">Sobre os dados</h2>
+    <p class="lead mt-4 revelar">
+      Todos os números vêm de fontes públicas oficiais, coletadas e organizadas pelo pipeline do Observatório num banco PostgreSQL.
+      O site lê só a camada de apresentação (<code>bi</code>) e não altera nenhum valor: apenas formata para exibir.
+    </p>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+      <div class="cartao p-6 revelar">
+        <h3 class="text-lg font-bold">Como ler os gráficos</h3>
+        <ul class="mt-4 grid gap-3 text-sm" style="color: var(--fg-muted)">
+          <li><strong style="color: var(--fg)">Lacuna nunca é zero.</strong> Quando a fonte não tem o dado, a linha é interrompida e aparece “s/d”.</li>
+          <li><strong style="color: var(--fg)">Estimado</strong>: marcador vazado e trecho pontilhado (ex.: taxas que usam população estimada).</li>
+          <li><strong style="color: var(--fg)">Cálculo do Observatório</strong>: selo laranja. É conta feita pelo projeto a partir de dados oficiais, não número oficial.</li>
+          <li>Cada série tem cor fixa em todo o site: <span style="color: var(--c-juazeiro); font-weight:700">Juazeiro</span>, <span style="color: var(--c-bahia); font-weight:700">Bahia</span> e <span style="color: var(--c-brasil); font-weight:700">Brasil</span>, e forma de marcador própria.</li>
+          <li>Em todo gráfico, “Como ler” mostra fórmula, nota metodológica, fonte e data da coleta.</li>
+        </ul>
+      </div>
+      <div class="cartao p-6 revelar">
+        <h3 class="text-lg font-bold">O filtro de rede</h3>
+        <ul class="mt-4 grid gap-3 text-sm" style="color: var(--fg-muted)">
+          <li><strong style="color: var(--fg)">Toda a rede</strong>: todas as escolas do município (municipais, estaduais, federais e particulares).</li>
+          <li><strong style="color: var(--fg)">Rede pública municipal</strong>: só as escolas da Prefeitura.</li>
+          <li><strong style="color: var(--fg)">Rede particular</strong>: só as escolas privadas.</li>
+          <li>Municipal + particular <strong style="color: var(--fg)">não</strong> soma o total: faltam as redes estadual e federal.</li>
+          <li>O Ideb não é publicado para o total do município: em “Toda a rede” ele usa a <strong style="color: var(--fg)">rede pública</strong> (municipal, estadual e federal), e o recorte usado aparece no título.</li>
+          <li>Financiamento é da Prefeitura: aparece em “Toda a rede” e na rede municipal, e não se aplica à particular.</li>
+        </ul>
+      </div>
+      <div class="cartao p-6 revelar">
+        <h3 class="text-lg font-bold">Atualização</h3>
+        <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt style="color: var(--fg-muted)">Última coleta</dt><dd class="font-semibold">{data(manifesto.ultima_coleta)}</dd>
+          <dt style="color: var(--fg-muted)">Dados exportados</dt><dd>{data(manifesto.gerado_em)}</dd>
+          <dt style="color: var(--fg-muted)">Versão do cálculo</dt><dd class="num">{manifesto.versao_calculo_indicadores}</dd>
+          <dt style="color: var(--fg-muted)">Esquema dos dados</dt><dd class="num">v{manifesto.versao_esquema}</dd>
+        </dl>
+        <p class="mt-4 text-sm" style="color: var(--fg-muted)">
+          Fluxo: o pipeline coleta e calcula os indicadores; o comando <code>python -m observatorio exportar site</code> gera os arquivos do site; a publicação é automática.
+          O painel em Power BI continua disponível, com os mesmos dados.
+        </p>
+        <p class="mt-3 text-sm"><a class="link" href="https://github.com/thallesinacio/ObservatorioDeEducacao_Oficial">Código e metodologia no GitHub</a></p>
+      </div>
+    </div>
+
+    <div class="cartao mt-6 p-2 sm:p-4 revelar">
+      <div class="rolagem-x" tabindex="0" role="region" aria-label="Fontes carregadas">
+        <table class="tabela-dados">
+          <caption class="px-3 py-2 text-left text-base font-bold" style="color: var(--fg)">Fontes carregadas</caption>
+          <thead><tr><th scope="col">Fonte</th><th scope="col">Órgão</th><th scope="col">Anos</th><th scope="col">Arquivos</th><th scope="col">Última coleta</th></tr></thead>
+          <tbody>
+            {fontes.map((f) => (
+              <tr>
+                <th scope="row" style="white-space: normal; min-width: 16rem; font-weight: 500">{f.fonte}</th>
+                <td>{f.orgao}</td>
+                <td class="num">{f.primeiro_ano && f.ultimo_ano ? (f.primeiro_ano === f.ultimo_ano ? f.primeiro_ano : `${f.primeiro_ano}–${f.ultimo_ano}`) : '—'}</td>
+                <td class="num">{f.arquivos}</td>
+                <td class="num">{new Date(f.ultima_coleta + 'T12:00:00').toLocaleDateString('pt-BR')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="mt-4 text-xs" style="color: var(--fg-muted)">Nenhum dado pessoal: o menor nível do banco é escola × ano, e o site mostra só o município, a Bahia e o Brasil.</p>
+  </div>
+</section>

@@ -1,0 +1,147 @@
+{
+  "versao_esquema": 1,
+  "gerado_em": "2026-10-23T22:01:56+00:00",
+  "versao_calculo_indicadores": "2026.09.1",
+  "versoes_dados": [
+    18
+  ],
+  "ultima_coleta": "2026-09-30",
+  "primeira_coleta": "2026-09-29",
+  "redes": [
+    {
+      "rede": "todas",
+      "arquivo": "rede-todas.json",
+      "sha256": "226d3ce10f31ec7c"
+    },
+    {
+      "rede": "municipal",
+      "arquivo": "rede-municipal.json",
+      "sha256": "a33fabe348bdf6e0"
+    },
+    {
+      "rede": "privada",
+      "arquivo": "rede-privada.json",
+      "sha256": "09f796d1a9e1e929"
+    }
+  ],
+  "fontes": [
+    {
+      "fonte": "SIOPE - Sistema de Informações sobre Orçamentos Públicos em Educação (dados abertos)",
+      "orgao": "FNDE",
+      "primeiro_ano": 2017,
+      "ultimo_ano": 2025,
+      "arquivos": 36,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "IBGE SIDRA - Censo 2022, alfabetização de 15 anos ou mais (tabela 9542)",
+      "orgao": "IBGE",
+      "primeiro_ano": null,
+      "ultimo_ano": null,
+      "arquivos": 1,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "IBGE SIDRA - estimativas de população, Censo 2022 e PIB municipal",
+      "orgao": "IBGE",
+      "primeiro_ano": null,
+      "ultimo_ano": null,
+      "arquivos": 3,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Indicadores Educacionais - Adequação da Formação Docente (AFD)",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 22,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Indicadores Educacionais - Média de Alunos por Turma (ATU)",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 22,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Indicadores Educacionais - Percentual de Docentes com Curso Superior (DSU)",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 22,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso_com_alertas"
+    },
+    {
+      "fonte": "Indicadores Educacionais - Taxas de Distorção Idade-série",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 33,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Indicadores Educacionais - Taxas de Rendimento Escolar",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 33,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Índice de Desenvolvimento da Educação Básica (Ideb) - Resultados",
+      "orgao": "INEP",
+      "primeiro_ano": 2025,
+      "ultimo_ano": 2025,
+      "arquivos": 8,
+      "ultima_coleta": "2026-09-30",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Microdados do Censo Escolar da Educação Básica",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 11,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "Sinopse Estatística da Educação Básica",
+      "orgao": "INEP",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 11,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso_com_alertas"
+    },
+    {
+      "fonte": "Estimativas populacionais por município, sexo e idade (RIPSA/Ministério da Saúde)",
+      "orgao": "Ministério da Saúde / DATASUS",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 11,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    },
+    {
+      "fonte": "SICONFI - Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro",
+      "orgao": "Tesouro Nacional",
+      "primeiro_ano": 2015,
+      "ultimo_ano": 2025,
+      "arquivos": 11,
+      "ultima_coleta": "2026-09-29",
+      "ultimo_status": "sucesso"
+    }
+  ],
+  "dados_de_exemplo": false
+}
